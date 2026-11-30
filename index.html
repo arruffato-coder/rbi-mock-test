@@ -190,7 +190,7 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 
 <!-- TEST -->
 <section id="test" class="hide">
- <div class="top"><div class="wrap"><button id="homeBtn" aria-label="Home">✕</button><div class="t" id="tTitle"></div><div class="timer" id="timer">00:00</div><button id="palBtn">Palette</button></div><div class="prog"><i id="progI"></i></div></div>
+ <div class="top"><div class="wrap"><button id="homeBtn" aria-label="Home">✕</button><div class="t" id="tTitle"></div><div class="timer" id="timer">00:00</div><button id="thBtn" aria-label="Change theme" title="Change theme" style="padding:0;width:44px;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="palBtn">Palette</button></div><div class="prog"><i id="progI"></i></div></div>
  <div class="wrap qarea">
   <div class="qhead"><span id="qNum"></span><span class="live hide" id="live"></span><span class="chip" id="qTopic"></span></div>
   <p class="qtext" id="qText"></p>
@@ -263,7 +263,12 @@ function applyTheme(t){
   store.set('theme', t);
 }
 $('themes').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if(b) applyTheme(b.dataset.th); });
-applyTheme(store.get('theme', 'auto'));
+const TH = ['auto','light','dark','black'];
+const hashTh = location.hash.slice(1).toLowerCase();
+applyTheme(TH.includes(hashTh) ? hashTh : store.get('theme', 'auto'));
+addEventListener('hashchange', () => { const h = location.hash.slice(1).toLowerCase(); if(TH.includes(h)) applyTheme(h); });
+$('thBtn').onclick = () => { const cur = store.get('theme', 'auto'); const nx = TH[(TH.indexOf(cur) + 1) % 4]; applyTheme(nx); toast('Theme: ' + nx[0].toUpperCase() + nx.slice(1)); };
+let tt; function toast(t){ let el = $('toast'); if(!el){ el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role','status'); el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:600;font-size:14px;z-index:30'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 1400); }
 $('instant').checked = store.get('instant', true);
 $('instant').onchange = () => store.set('instant', $('instant').checked);
 
