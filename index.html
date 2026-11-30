@@ -15,13 +15,35 @@
    COLOUR and TYPE: deep green ground, white cards, lime-white highlights, coral for wrong/not answered; Inter Tight + Inter.
    LAYOUT: one column, sticky top bar with timer, fixed bottom action bar inside safe areas, palette as bottom sheet. */
 :root{color-scheme:light;--g:#00463c;--g2:#0b5c4f;--lime:#e6f5c8;--coral:#ff6f59;--ok:#1f9d55;--mark:#6c4bd8;--bg:#f2f5f3;--card:#ffffff;--ink:#11201c;--mute:#5b6b66;--line:#dfe7e3;--soft:#eef4f1;--hd:#dcefe6;--hdink:#00463c;--hdsub:#2f5d52;--hdchip:rgba(0,70,60,.10);--hdbar:#1f9d55;--nnum:#0b5c4f;--red:#c0321b;--mk:#6c4bd8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1513;--card:#15211e;--ink:#e8efec;--mute:#9fb1ab;--line:#26352f;--soft:#1b2a26;--hd:#00463c;--hdink:#ffffff;--hdsub:#e6f5c8;--hdchip:rgba(255,255,255,.12);--hdbar:#e6f5c8;--nnum:#e6f5c8;--red:#ff8a78;--mk:#b3a1ff}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0c1513;--card:#15211e;--ink:#e8efec;--mute:#9fb1ab;--line:#26352f;--soft:#1b2a26;--hd:#00463c;--hdink:#ffffff;--hdsub:#e6f5c8;--hdchip:rgba(255,255,255,.12);--hdbar:#e6f5c8;--nnum:#e6f5c8;--red:#ff8a78;--mk:#b3a1ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--card:#1b1e21;--ink:#eceff1;--mute:#a3abb2;--line:#2e3338;--soft:#24282c;--hd:#00463c;--hdink:#ffffff;--hdsub:#e6f5c8;--hdchip:rgba(255,255,255,.12);--hdbar:#e6f5c8;--nnum:#e6f5c8;--red:#ff8a78;--mk:#b3a1ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--card:#1b1e21;--ink:#eceff1;--mute:#a3abb2;--line:#2e3338;--soft:#24282c;--hd:#00463c;--hdink:#ffffff;--hdsub:#e6f5c8;--hdchip:rgba(255,255,255,.12);--hdbar:#e6f5c8;--nnum:#e6f5c8;--red:#ff8a78;--mk:#b3a1ff}
 :root[data-theme=light]{color-scheme:light}
+:root.ac-green{--g:#00463c;--g2:#0b5c4f;--hd:#dcefe6;--hdink:#00463c;--hdsub:#2f5d52;--nnum:#0b5c4f;--hdbar:#0b5c4f}
+@media (prefers-color-scheme:dark){:root.ac-green:not([data-theme=light]){--hd:#00463c;--hdink:#fff;--hdsub:#e6f5c8;--nnum:#e6f5c8;--hdbar:#e6f5c8}}
+:root.ac-green[data-theme=dark]{--hd:#00463c;--hdink:#fff;--hdsub:#e6f5c8;--nnum:#e6f5c8;--hdbar:#e6f5c8}
+:root.ac-blue{--g:#0b3d91;--g2:#1d5bc4;--hd:#dde7f7;--hdink:#0b3d91;--hdsub:#2c4a7a;--nnum:#1d5bc4;--hdbar:#1d5bc4}
+@media (prefers-color-scheme:dark){:root.ac-blue:not([data-theme=light]){--hd:#0b3d91;--hdink:#fff;--hdsub:#dce8ff;--nnum:#dce8ff;--hdbar:#dce8ff}}
+:root.ac-blue[data-theme=dark]{--hd:#0b3d91;--hdink:#fff;--hdsub:#dce8ff;--nnum:#dce8ff;--hdbar:#dce8ff}
+:root.ac-maroon{--g:#7a1f2b;--g2:#9b2c3a;--hd:#f6e2e4;--hdink:#7a1f2b;--hdsub:#6b2a33;--nnum:#9b2c3a;--hdbar:#9b2c3a}
+@media (prefers-color-scheme:dark){:root.ac-maroon:not([data-theme=light]){--hd:#7a1f2b;--hdink:#fff;--hdsub:#ffe0e4;--nnum:#ffe0e4;--hdbar:#ffe0e4}}
+:root.ac-maroon[data-theme=dark]{--hd:#7a1f2b;--hdink:#fff;--hdsub:#ffe0e4;--nnum:#ffe0e4;--hdbar:#ffe0e4}
+:root.ac-purple{--g:#4b2a7b;--g2:#6440a0;--hd:#ebe3f6;--hdink:#4b2a7b;--hdsub:#4d3a6e;--nnum:#6440a0;--hdbar:#6440a0}
+@media (prefers-color-scheme:dark){:root.ac-purple:not([data-theme=light]){--hd:#4b2a7b;--hdink:#fff;--hdsub:#ece2ff;--nnum:#ece2ff;--hdbar:#ece2ff}}
+:root.ac-purple[data-theme=dark]{--hd:#4b2a7b;--hdink:#fff;--hdsub:#ece2ff;--nnum:#ece2ff;--hdbar:#ece2ff}
+:root.ac-saffron{--g:#8f4500;--g2:#b35900;--hd:#fbe9d6;--hdink:#8f4500;--hdsub:#7a4510;--nnum:#b35900;--hdbar:#b35900}
+@media (prefers-color-scheme:dark){:root.ac-saffron:not([data-theme=light]){--hd:#8f4500;--hdink:#fff;--hdsub:#ffe6c7;--nnum:#ffe6c7;--hdbar:#ffe6c7}}
+:root.ac-saffron[data-theme=dark]{--hd:#8f4500;--hdink:#fff;--hdsub:#ffe6c7;--nnum:#ffe6c7;--hdbar:#ffe6c7}
+:root.ac-slate{--g:#263445;--g2:#3d4f66;--hd:#e3e8ee;--hdink:#263445;--hdsub:#3c4a5a;--nnum:#3d4f66;--hdbar:#3d4f66}
+@media (prefers-color-scheme:dark){:root.ac-slate:not([data-theme=light]){--hd:#263445;--hdink:#fff;--hdsub:#e2e8f0;--nnum:#e2e8f0;--hdbar:#e2e8f0}}
+:root.ac-slate[data-theme=dark]{--hd:#263445;--hdink:#fff;--hdsub:#e2e8f0;--nnum:#e2e8f0;--hdbar:#e2e8f0}
 :root.black{--bg:#000;--card:#0b0b0b;--soft:#161616;--line:#262626;--hd:#002a23}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{font-weight:600;font-size:14.5px;border-radius:10px;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--ink)}
+.sw6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sw6 button{aspect-ratio:1;min-height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw6 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.swl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
 .seg i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 2px;border:1px solid var(--line)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -169,6 +191,10 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
     <button data-th="black"><i style="background:#000"></i>Black</button>
    </div>
   </div>
+  <div class="sec"><h2>Colour</h2>
+   <div class="sw6" id="accents" role="group" aria-label="Colour"><button data-ac="green" aria-label="Green" style="background:#00463c"></button><button data-ac="blue" aria-label="Blue" style="background:#0b3d91"></button><button data-ac="maroon" aria-label="Maroon" style="background:#7a1f2b"></button><button data-ac="purple" aria-label="Purple" style="background:#4b2a7b"></button><button data-ac="saffron" aria-label="Saffron" style="background:#8f4500"></button><button data-ac="slate" aria-label="Slate" style="background:#263445"></button></div>
+   <div class="swl"><span>Green</span><span>Blue</span><span>Maroon</span><span>Purple</span><span>Saffron</span><span>Slate</span></div>
+  </div>
   <div class="sec"><h2>Your attempts</h2>
    <div class="stats"><div class="stat"><b id="sA">0</b><span>Attempts</span></div><div class="stat"><b id="sB">–</b><span>Best score</span></div><div class="stat"><b id="sL">–</b><span>Last score</span></div></div>
   </div>
@@ -255,13 +281,27 @@ function applyTheme(t){
   r.classList.toggle('black', t === 'black');
   if(t === 'auto') delete r.dataset.theme; else r.dataset.theme = t === 'black' ? 'dark' : t;
   const dark = t === 'dark' || t === 'black' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name=theme-color]').content = t === 'black' ? '#002a23' : dark ? '#00463c' : '#dcefe6';
+  if(typeof syncMeta === 'function') syncMeta();
   [...$('themes').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t));
   store.set('theme', t);
 }
 $('themes').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if(b) applyTheme(b.dataset.th); });
 const TH = ['auto','light','dark','black'];
 const hashTh = location.hash.slice(1).toLowerCase();
+const ACC = ["green", "blue", "maroon", "purple", "saffron", "slate"];
+function applyAccent(a){
+  const r = document.documentElement;
+  r.className = r.className.replace(/\bac-\w+/g, '').trim();
+  r.classList.add('ac-' + a);
+  [...$('accents').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.ac === a));
+  store.set('accent', a); syncMeta();
+}
+function syncMeta(){
+  const r = document.documentElement, hd = getComputedStyle(r).getPropertyValue('--hd').trim();
+  if(hd) document.querySelector('meta[name=theme-color]').content = hd;
+}
+$('accents').addEventListener('click', e => { const b = e.target.closest('[data-ac]'); if(b) applyAccent(b.dataset.ac); });
+applyAccent(ACC.includes(store.get('accent','green')) ? store.get('accent','green') : 'green');
 applyTheme(TH.includes(hashTh) ? hashTh : store.get('theme', 'auto'));
 addEventListener('hashchange', () => { const h = location.hash.slice(1).toLowerCase(); if(TH.includes(h)) applyTheme(h); });
 $('thBtn').onclick = () => { const cur = store.get('theme', 'auto'); const nx = TH[(TH.indexOf(cur) + 1) % 4]; applyTheme(nx); toast('Theme: ' + nx[0].toUpperCase() + nx.slice(1)); };
