@@ -14,12 +14,11 @@
    PICTURE: the live question card and its answer bubbles are the picture; the start screen shows the test list as exam tickets.
    COLOUR and TYPE: deep green ground, white cards, lime-white highlights, coral for wrong/not answered; Inter Tight + Inter.
    LAYOUT: one column, sticky top bar with timer, fixed bottom action bar inside safe areas, palette as bottom sheet. */
-:root{color-scheme:light dark;
- --g:#00463c;--g2:#0b5c4f;--lime:#e6f5c8;--coral:#ff6f59;--ok:#1f9d55;--mark:#6c4bd8;
- --bg:light-dark(#f2f5f3,#0c1513);--card:light-dark(#ffffff,#15211e);--ink:light-dark(#11201c,#e8efec);
- --mute:light-dark(#5b6b66,#9fb1ab);--line:light-dark(#dfe7e3,#26352f);--soft:light-dark(#eef4f1,#1b2a26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root.black{--bg:#000;--card:#0b0b0b;--soft:#161616;--line:#262626;--g:#003129}
+:root{color-scheme:light;--g:#00463c;--g2:#0b5c4f;--lime:#e6f5c8;--coral:#ff6f59;--ok:#1f9d55;--mark:#6c4bd8;--bg:#f2f5f3;--card:#ffffff;--ink:#11201c;--mute:#5b6b66;--line:#dfe7e3;--soft:#eef4f1;--hd:#dcefe6;--hdink:#00463c;--hdsub:#2f5d52;--hdchip:rgba(0,70,60,.10);--hdbar:#1f9d55;--nnum:#0b5c4f;--red:#c0321b;--mk:#6c4bd8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1513;--card:#15211e;--ink:#e8efec;--mute:#9fb1ab;--line:#26352f;--soft:#1b2a26;--hd:#00463c;--hdink:#ffffff;--hdsub:#e6f5c8;--hdchip:rgba(255,255,255,.12);--hdbar:#e6f5c8;--nnum:#e6f5c8;--red:#ff8a78;--mk:#b3a1ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1513;--card:#15211e;--ink:#e8efec;--mute:#9fb1ab;--line:#26352f;--soft:#1b2a26;--hd:#00463c;--hdink:#ffffff;--hdsub:#e6f5c8;--hdchip:rgba(255,255,255,.12);--hdbar:#e6f5c8;--nnum:#e6f5c8;--red:#ff8a78;--mk:#b3a1ff}
+:root[data-theme=light]{color-scheme:light}
+:root.black{--bg:#000;--card:#0b0b0b;--soft:#161616;--line:#262626;--hd:#002a23}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{font-weight:600;font-size:14.5px;border-radius:10px;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--ink)}
@@ -34,17 +33,15 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 .hide{display:none!important}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 /* hero */
-.hero{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 0 26px}
+.hero{background:var(--hd);color:var(--hdink);padding:calc(env(safe-area-inset-top) + 22px) 0 26px}
 .hero h1{font-size:clamp(30px,8vw,44px);font-weight:800;letter-spacing:-.01em}
-.hero p{margin:8px 0 0;color:var(--lime);max-width:54ch}
-.badge{display:inline-block;background:rgba(230,245,200,.15);color:var(--lime);border-radius:99px;padding:4px 12px;font-size:13px;margin-bottom:12px}
+.hero p{margin:8px 0 0;color:var(--hdsub);max-width:54ch}
+.badge{display:inline-block;background:var(--hdchip);color:var(--hdsub);border-radius:99px;padding:4px 12px;font-size:13px;margin-bottom:12px}
 .sec{padding:20px 0 8px}
 .sec h2{font-size:20px;margin-bottom:12px}
 .ticket{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .ticket[aria-pressed=true]{border-color:var(--g2);box-shadow:0 0 0 2px var(--g2) inset}
-.ticket .n{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font:800 18px "Inter Tight";color:var(--g2)}
-:root[data-theme=dark] .ticket .n{color:var(--lime)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ticket .n{color:var(--lime)}}
+.ticket .n{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font:800 18px "Inter Tight";color:var(--nnum)}
 .ticket b{display:block;font-weight:600}
 .ticket small{color:var(--mute);font-size:13px}
 .ticket .x{margin-left:auto;flex:none;width:44px;color:var(--mute);font-size:22px}
@@ -69,12 +66,12 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 .msg.err{background:color-mix(in srgb,var(--coral) 22%,transparent)}
 .foot{color:var(--mute);font-size:13px;padding:24px 0 calc(env(safe-area-inset-bottom) + 24px)}
 /* test */
-.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 0 8px}
+.top{position:sticky;top:0;z-index:5;background:var(--hd);color:var(--hdink);padding:calc(env(safe-area-inset-top) + 6px) 0 8px}
 .top .wrap{display:flex;align-items:center;gap:8px}
 .top .t{font:700 15px "Inter Tight";white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.timer{font:700 17px "Inter Tight";font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px}
-.top button{color:#fff;padding:0 12px;background:rgba(255,255,255,.12);font-weight:600;font-size:14px}
-.prog{height:4px;background:rgba(255,255,255,.15)}.prog i{display:block;height:100%;background:var(--lime);width:0;transition:width .25s}
+.timer{font:700 17px "Inter Tight";font-variant-numeric:tabular-nums;background:var(--hdchip);padding:6px 10px;border-radius:10px}
+.top button{color:var(--hdink);padding:0 12px;background:var(--hdchip);font-weight:600;font-size:14px}
+.prog{height:4px;background:var(--hdchip)}.prog i{display:block;height:100%;background:var(--hdbar);width:0;transition:width .25s}
 .qarea{padding-top:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}
 .qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px;gap:8px}
 #qNum{white-space:nowrap;flex:none}
@@ -82,17 +79,17 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 .qtext{font-size:18px;font-weight:600;line-height:1.45;margin:0 0 16px}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:16px;line-height:1.4}
 .opt .l{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font:700 14px "Inter Tight";margin-top:-2px}
-.opt[aria-checked=true]{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 10%,var(--card))}
+.opt[aria-checked=true]{border-color:var(--g2);background:var(--soft);background:color-mix(in srgb,var(--g2) 10%,var(--card))}
 .opt[aria-checked=true] .l{background:var(--g2);border-color:var(--g2);color:#fff}
-.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.right{border-color:var(--ok);background:rgba(31,157,85,.14);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
 .opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
-.opt.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--card))}
+.opt.wrong{border-color:var(--coral);background:rgba(255,111,89,.16);background:color-mix(in srgb,var(--coral) 14%,var(--card))}
 .opt.wrong .l{background:var(--coral);border-color:var(--coral);color:#111}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
 .bar .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bar button{font-size:13.5px;font-weight:600;line-height:1.15;padding:6px 4px;background:var(--soft);border:1px solid var(--line)}
 .bar .save{background:var(--g);color:#fff;border-color:var(--g);grid-column:span 2}
-.bar .mk{color:light-dark(#6c4bd8,#b3a1ff)}
+.bar .mk{color:var(--mk)}
 .bar .sub{background:var(--coral);color:#111;border-color:var(--coral);min-height:40px}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -116,12 +113,12 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 .sumg b{float:right;font-variant-numeric:tabular-nums}
 /* result */
 .score{display:flex;align-items:baseline;gap:10px;margin-top:6px}
-.score b{font:800 clamp(52px,16vw,76px)/1 "Inter Tight";color:#fff}
-.score span{color:var(--lime);font-size:18px}
+.score b{font:800 clamp(52px,16vw,76px)/1 "Inter Tight";color:var(--hdink)}
+.score span{color:var(--hdsub);font-size:18px}
 .rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
-.rgrid div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
+.rgrid div{background:var(--hdchip);border-radius:12px;padding:10px}
 .rgrid b{display:block;font:800 20px "Inter Tight";font-variant-numeric:tabular-nums}
-.rgrid span{font-size:12.5px;color:var(--lime)}
+.rgrid span{font-size:12.5px;color:var(--hdsub)}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#25d366;color:#08331a;font-weight:700;text-decoration:none;margin-top:16px}
 .topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .topic .h{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
@@ -139,7 +136,7 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 .tag.w{background:color-mix(in srgb,var(--coral) 25%,transparent)}
 .tag.s{background:var(--soft);color:var(--mute)}
 .fbh{font:800 18px "Inter Tight";margin:4px 0 8px;display:flex;align-items:center;gap:8px}
-.fbh.ok{color:var(--ok)}.fbh.no{color:light-dark(#c0321b,#ff8a78)}
+.fbh.ok{color:var(--ok)}.fbh.no{color:var(--red)}
 .bar button:disabled{opacity:.4}
 #fb .exp{margin-top:0}
 .opt:disabled{opacity:1;cursor:default}
@@ -258,7 +255,7 @@ function applyTheme(t){
   r.classList.toggle('black', t === 'black');
   if(t === 'auto') delete r.dataset.theme; else r.dataset.theme = t === 'black' ? 'dark' : t;
   const dark = t === 'dark' || t === 'black' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name=theme-color]').content = t === 'black' ? '#000000' : '#00463c';
+  document.querySelector('meta[name=theme-color]').content = t === 'black' ? '#002a23' : dark ? '#00463c' : '#dcefe6';
   [...$('themes').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t));
   store.set('theme', t);
 }
