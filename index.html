@@ -132,6 +132,14 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 .tag.c{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
 .tag.w{background:color-mix(in srgb,var(--coral) 25%,transparent)}
 .tag.s{background:var(--soft);color:var(--mute)}
+.fbh{font:800 18px "Inter Tight";margin:4px 0 8px;display:flex;align-items:center;gap:8px}
+.fbh.ok{color:var(--ok)}.fbh.no{color:light-dark(#c0321b,#ff8a78)}
+.bar button:disabled{opacity:.4}
+#fb .exp{margin-top:0}
+.opt:disabled{opacity:1;cursor:default}
+.live{font-variant-numeric:tabular-nums;white-space:nowrap}
+.live b{color:var(--ok)}.live i{color:var(--coral);font-style:normal;font-weight:700}
+.opt.right,.opt.wrong{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.98)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -146,6 +154,7 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
  </div></header>
  <div class="wrap">
   <div class="sec"><h2>Choose your test</h2><div id="tests"></div>
+   <label class="toggle"><input type="checkbox" id="instant" checked> Show right / wrong answer instantly</label>
    <label class="toggle"><input type="checkbox" id="shuf"> Shuffle question order</label>
    <div class="row"><button class="btn pri" id="start">Start test</button><button class="btn" id="resume">Resume unfinished test</button></div>
   </div>
@@ -169,9 +178,10 @@ button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(-
 <section id="test" class="hide">
  <div class="top"><div class="wrap"><button id="homeBtn" aria-label="Home">✕</button><div class="t" id="tTitle"></div><div class="timer" id="timer">00:00</div><button id="palBtn">Palette</button></div><div class="prog"><i id="progI"></i></div></div>
  <div class="wrap qarea">
-  <div class="qhead"><span id="qNum"></span><span class="chip" id="qTopic"></span></div>
+  <div class="qhead"><span id="qNum"></span><span class="live hide" id="live"></span><span class="chip" id="qTopic"></span></div>
   <p class="qtext" id="qText"></p>
   <div id="opts" role="radiogroup"></div>
+  <div id="fb" class="hide" aria-live="polite"></div>
  </div>
  <div class="bar"><div class="wrap">
   <button id="prev">Previous</button><button id="clear">Clear</button>
@@ -229,6 +239,8 @@ function builtIn(){
 let imported = store.get('imports', []);
 const allSets = () => [...builtIn(), ...imported];
 let selId = store.get('sel', 'full');
+$('instant').checked = store.get('instant', true);
+$('instant').onchange = () => store.set('instant', $('instant').checked);
 
 function renderTests(){
   const sets = allSets();
@@ -259,7 +271,7 @@ function show(id){ ['home','test','result'].forEach(s => $(s).classList.toggle('
 function startRun(set, qs, title){
   let order = qs.map((_, i) => i);
   if($('shuf').checked) order = shuffle(order);
-  run = {setId:set.id, title, qs:order.map(i => qs[i]), ans:{}, mark:{}, seen:{0:1}, cur:0, secs:0};
+  run = {setId:set.id, title, qs:order.map(i => qs[i]), ans:{}, mark:{}, seen:{0:1}, cur:0, secs:0, instant:$('instant').checked};
   store.set('run', run); openTest();
 }
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
@@ -274,14 +286,27 @@ function renderQ(){
   $('qNum').textContent = `Question ${run.cur+1} of ${n}`;
   $('qTopic').textContent = q.t || 'General';
   $('qText').textContent = q.q;
-  const sel = run.ans[run.cur];
-  $('opts').innerHTML = q.o.map((o, i) => `<button class="opt" role="radio" data-i="${i}" aria-checked="${sel===i}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`).join('');
+  const sel = run.ans[run.cur], locked = run.instant && sel !== undefined;
+  $('opts').innerHTML = q.o.map((o, i) => {
+    const cls = locked ? (i === q.a ? 'right' : i === sel ? 'wrong' : '') : '';
+    return `<button class="opt ${cls}" role="radio" data-i="${i}" aria-checked="${!locked && sel===i}" ${locked?'disabled':''}><span class="l">${locked && i===q.a ? '✓' : locked && i===sel ? '✕' : L[i]}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+  const fb = $('fb');
+  if(locked){
+    const ok = sel === q.a;
+    fb.innerHTML = `<div class="fbh ${ok?'ok':'no'}">${ok ? 'Correct!' : 'Wrong. The correct answer is ' + L[q.a] + '.'}</div>${q.e ? `<div class="exp">${esc(q.e)}</div>` : ''}`;
+    fb.classList.remove('hide');
+  } else fb.classList.add('hide');
+  $('clear').disabled = locked;
+  $('live').classList.toggle('hide', !run.instant);
+  if(run.instant){ let c = 0, w = 0; for(const k in run.ans){ run.ans[k] === run.qs[k].a ? c++ : w++; } $('live').innerHTML = `<b>✓ ${c}</b> · <i>✕ ${w}</i>`; }
   $('progI').style.width = (Object.keys(run.ans).length / n * 100) + '%';
   $('prev').disabled = run.cur === 0;
-  $('save').textContent = run.cur === n-1 ? 'Save' : 'Save & Next';
+  $('save').textContent = run.instant ? (run.cur === n-1 ? 'Finish' : 'Next') : (run.cur === n-1 ? 'Save' : 'Save & Next');
 }
 $('opts').addEventListener('click', e => {
-  const b = e.target.closest('.opt'); if(!b) return;
+  const b = e.target.closest('.opt'); if(!b || b.disabled) return;
+  if(run.instant){ if(run.ans[run.cur] !== undefined) return; run.ans[run.cur] = +b.dataset.i; delete run.mark[run.cur]; store.set('run', run); renderQ(); return; }
   run.pending = +b.dataset.i;
   [...$('opts').children].forEach(x => x.setAttribute('aria-checked', x === b));
 });
