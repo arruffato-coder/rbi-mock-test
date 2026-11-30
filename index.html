@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#00463c">
+<title>RBI Directions Mock Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm exam hall, clear and serious; ULA revision tool for bank officers.
+   IDEA: a CBT exam console (IBPS / JAIIB style) shrunk to an iPhone: question card, palette, OMR-like legend.
+   PICTURE: the live question card and its answer bubbles are the picture; the start screen shows the test list as exam tickets.
+   COLOUR and TYPE: deep green ground, white cards, lime-white highlights, coral for wrong/not answered; Inter Tight + Inter.
+   LAYOUT: one column, sticky top bar with timer, fixed bottom action bar inside safe areas, palette as bottom sheet. */
+:root{color-scheme:light dark;
+ --g:#00463c;--g2:#0b5c4f;--lime:#e6f5c8;--coral:#ff6f59;--ok:#1f9d55;--mark:#6c4bd8;
+ --bg:light-dark(#f2f5f3,#0c1513);--card:light-dark(#ffffff,#15211e);--ink:light-dark(#11201c,#e8efec);
+ --mute:light-dark(#5b6b66,#9fb1ab);--line:light-dark(#dfe7e3,#26352f);--soft:light-dark(#eef4f1,#1b2a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;touch-action:manipulation}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+/* hero */
+.hero{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 0 26px}
+.hero h1{font-size:clamp(30px,8vw,44px);font-weight:800;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:var(--lime);max-width:54ch}
+.badge{display:inline-block;background:rgba(230,245,200,.15);color:var(--lime);border-radius:99px;padding:4px 12px;font-size:13px;margin-bottom:12px}
+.sec{padding:20px 0 8px}
+.sec h2{font-size:20px;margin-bottom:12px}
+.ticket{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ticket[aria-pressed=true]{border-color:var(--g2);box-shadow:0 0 0 2px var(--g2) inset}
+.ticket .n{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font:800 18px "Inter Tight";color:var(--g2)}
+:root[data-theme=dark] .ticket .n{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ticket .n{color:var(--lime)}}
+.ticket b{display:block;font-weight:600}
+.ticket small{color:var(--mute);font-size:13px}
+.ticket .x{margin-left:auto;flex:none;width:44px;color:var(--mute);font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 auto;padding:12px 18px;font-weight:600;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.btn.warn{background:var(--coral);color:#111;border-color:var(--coral)}
+.btn:disabled{opacity:.45}
+.toggle{display:flex;align-items:center;gap:12px;min-height:44px;margin:6px 0 12px;font-size:15px}
+.toggle input{width:22px;height:22px;accent-color:var(--g2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 22px "Inter Tight"}
+.stat span{font-size:13px;color:var(--mute)}
+.import{background:var(--card);border:1px dashed var(--g2);border-radius:16px;padding:16px}
+.import p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--g);color:#fff;font-weight:600}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.cols{font-size:13px;color:var(--mute);margin-top:10px}
+.cols code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.msg{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.msg.err{background:color-mix(in srgb,var(--coral) 22%,transparent)}
+.foot{color:var(--mute);font-size:13px;padding:24px 0 calc(env(safe-area-inset-bottom) + 24px)}
+/* test */
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 0 8px}
+.top .wrap{display:flex;align-items:center;gap:8px}
+.top .t{font:700 15px "Inter Tight";white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.timer{font:700 17px "Inter Tight";font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px}
+.top button{color:#fff;padding:0 12px;background:rgba(255,255,255,.12);font-weight:600;font-size:14px}
+.prog{height:4px;background:rgba(255,255,255,.15)}.prog i{display:block;height:100%;background:var(--lime);width:0;transition:width .25s}
+.qarea{padding-top:16px;padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px;gap:8px}
+.chip{background:var(--soft);border-radius:99px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qtext{font-size:18px;font-weight:600;line-height:1.45;margin:0 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:16px;line-height:1.4}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font:700 14px "Inter Tight";margin-top:-2px}
+.opt[aria-checked=true]{border-color:var(--g2);background:color-mix(in srgb,var(--g2) 10%,var(--card))}
+.opt[aria-checked=true] .l{background:var(--g2);border-color:var(--g2);color:#fff}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--card))}
+.opt.wrong .l{background:var(--coral);border-color:var(--coral);color:#111}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+.bar .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bar button{font-size:13.5px;font-weight:600;line-height:1.15;padding:6px 4px;background:var(--soft);border:1px solid var(--line)}
+.bar .save{background:var(--g);color:#fff;border-color:var(--g);grid-column:span 2}
+.bar .mk{color:var(--mark)}
+.bar .sub{background:var(--coral);color:#111;border-color:var(--coral);min-height:40px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet h3{font-size:20px;margin-bottom:10px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;margin-bottom:14px}
+.legend span{display:flex;align-items:center;gap:8px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.pb{position:relative;height:46px;border-radius:12px;font:700 15px "Inter Tight";background:var(--soft);border:1px solid var(--line)}
+.pb.na{background:var(--coral);color:#111;border-color:var(--coral)}
+.pb.an{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pb.mk{background:var(--mark);color:#fff;border-color:var(--mark);border-radius:50%}
+.pb.am{background:var(--mark);color:#fff;border-color:var(--mark);border-radius:50%}
+.pb.am::after{content:"";position:absolute;right:2px;bottom:2px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+.pb.cur{outline:3px solid var(--g2);outline-offset:2px}
+.sw{width:22px;height:22px;flex:none}
+.dlg{background:var(--card);border-radius:20px;padding:20px;margin:16px;max-width:420px;width:100%;align-self:center}
+.dlg p{color:var(--mute)}
+.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px;font-size:14px}
+.sumg div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.sumg b{float:right;font-variant-numeric:tabular-nums}
+/* result */
+.score{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.score b{font:800 clamp(52px,16vw,76px)/1 "Inter Tight";color:#fff}
+.score span{color:var(--lime);font-size:18px}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.rgrid div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
+.rgrid b{display:block;font:800 20px "Inter Tight";font-variant-numeric:tabular-nums}
+.rgrid span{font-size:12.5px;color:var(--lime)}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:#25d366;color:#08331a;font-weight:700;text-decoration:none;margin-top:16px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.topic .h{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.topic .h span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute);font-weight:500}
+.meter{height:8px;border-radius:99px;background:var(--soft);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;border-radius:99px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.filters button{flex:none;padding:0 16px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.rv .qtext{font-size:16px;margin-bottom:10px}
+.rv .opt{font-size:15px;padding:9px 12px;margin-bottom:7px}
+.exp{font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:4px}
+.tag{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px}
+.tag.c{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.tag.w{background:color-mix(in srgb,var(--coral) 25%,transparent)}
+.tag.s{background:var(--soft);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home">
+ <header class="hero"><div class="wrap">
+  <span class="badge">ULA – C&amp;T · Revision test</span>
+  <h1>RBI Master Directions 2025: credit mock test</h1>
+  <p>Credit Risk Management, Concentration Risk Management and Credit Facilities. Every answer carries its paragraph reference.</p>
+ </div></header>
+ <div class="wrap">
+  <div class="sec"><h2>Choose your test</h2><div id="tests"></div>
+   <label class="toggle"><input type="checkbox" id="shuf"> Shuffle question order</label>
+   <div class="row"><button class="btn pri" id="start">Start test</button><button class="btn" id="resume">Resume unfinished test</button></div>
+  </div>
+  <div class="sec"><h2>Your attempts</h2>
+   <div class="stats"><div class="stat"><b id="sA">0</b><span>Attempts</span></div><div class="stat"><b id="sB">–</b><span>Best score</span></div><div class="stat"><b id="sL">–</b><span>Last score</span></div></div>
+  </div>
+  <div class="sec"><h2>Import questions from Excel</h2>
+   <div class="import">
+    <p>Pick an .xlsx or .csv file from Files, iCloud Drive or WhatsApp downloads. The questions stay on this phone.</p>
+    <label class="filebtn" tabindex="0">Choose Excel file<input type="file" id="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></label>
+    <div class="cols">Columns needed (the header row can be anywhere near the top): <code>Question</code> <code>Option A</code> <code>Option B</code> <code>Option C</code> <code>Option D</code> <code>Option E</code> (optional) <code>Answer</code> (A–E). Optional: <code>Topic</code>, <code>Explanation</code>.</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="copyHdr">Copy column headers</button></div>
+    <div id="imsg" class="msg hide" role="status"></div>
+   </div>
+  </div>
+  <div class="foot">Questions written from the RBI (Commercial Banks) Directions, 2025 on Credit Risk Management, Concentration Risk Management and Credit Facilities, as updated to July 2026. For revision only. Check the current RBI text before relying on any figure.</div>
+ </div>
+</section>
+
+<!-- TEST -->
+<section id="test" class="hide">
+ <div class="top"><div class="wrap"><button id="homeBtn" aria-label="Home">✕</button><div class="t" id="tTitle"></div><div class="timer" id="timer">00:00</div><button id="palBtn">Palette</button></div><div class="prog"><i id="progI"></i></div></div>
+ <div class="wrap qarea">
+  <div class="qhead"><span id="qNum"></span><span class="chip" id="qTopic"></span></div>
+  <p class="qtext" id="qText"></p>
+  <div id="opts" role="radiogroup"></div>
+ </div>
+ <div class="bar"><div class="wrap">
+  <button id="prev">Previous</button><button id="clear">Clear</button>
+  <button class="mk" id="mark">Mark &amp; Next</button><button class="save" id="save">Save &amp; Next</button>
+  <button class="sub" id="submit">Submit test</button>
+ </div></div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="hide">
+ <header class="hero"><div class="wrap">
+  <span class="badge" id="rTitle"></span>
+  <h1>Your result</h1>
+  <div class="score"><b id="rScore"></b><span id="rOf"></span></div>
+  <div class="rgrid"><div><b id="rAt"></b><span>Attempted</span></div><div><b id="rC"></b><span>Correct</span></div><div><b id="rW"></b><span>Wrong</span></div><div><b id="rAcc"></b><span>Accuracy</span></div></div>
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+ </div></header>
+ <div class="wrap">
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="retry">Retry wrong &amp; skipped</button><button class="btn" id="home2">Home</button></div>
+  <div class="sec"><h2>Topic-wise performance (weakest first)</h2><div id="topics"></div></div>
+  <div class="sec"><h2>Review</h2>
+   <div class="filters" id="filters"><button data-f="all" aria-pressed="true">All</button><button data-f="w">Wrong</button><button data-f="s">Skipped</button><button data-f="c">Correct</button></div>
+   <div id="review"></div>
+  </div>
+  <div class="foot">Time taken: <span id="rTime"></span></div>
+ </div>
+</section>
+
+<div id="layer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const BANK = [{"t": "Credit Risk Management", "q": "Which group of staff is covered by the term 'specified employees' in the Credit Risk Management Directions?", "o": ["All officers in Scale V and above", "Only members of the bank's credit approval committees", "Every employee up to two levels below the Board, plus anyone the bank's policy designates", "Only the Key Managerial Personnel of the bank"], "a": 2, "e": "Specified employees are all employees positioned up to two levels below the Board, plus any employee designated as such under the bank's policy. (CRM Directions, para 4(1)(xviia))"}, {"t": "Credit Risk Management", "q": "How often must credit facilities granted to specified employees be placed before the Board?", "o": ["Every quarter", "Only when an account turns NPA", "Annually", "Every half-year"], "a": 2, "e": "Details of credit facilities to specified employees go to the Board annually. (CRM Directions, para 42N)"}, {"t": "Credit Risk Management", "q": "Mr. Rao holds 3% of a bank's paid-up share capital, and his holding is worth ₹7 crore. Is he a 'major shareholder'?", "o": ["No, because his holding is below 10%", "Yes, because a holding worth ₹5 crore or more meets the test even below 10%", "No, the value test applies only to institutional investors", "Yes, but only if he is also a director"], "a": 1, "e": "A major shareholder holds 10% or more of paid-up capital, or shares worth ₹5 crore, whichever is less. ₹7 crore crosses the ₹5 crore test. (CRM Directions, para 4(1)(xi))"}, {"t": "Credit Risk Management", "q": "For identifying relatives under the CRM Directions, the term 'relative' takes its meaning from:", "o": ["The bank's own Board-approved policy", "The Income-tax Act, 1961", "Section 5(ne) of the Banking Regulation Act, 1949", "Section 2(77) of the Companies Act, 2013"], "a": 3, "e": "'Relative' has the meaning given in Section 2(77) of the Companies Act, 2013. (CRM Directions, para 4(1)(xv))"}, {"t": "Credit Risk Management", "q": "A bank's last audited balance sheet shows total assets of ₹4,20,000 crore. What is the maximum materiality threshold for a single loan to a related party?", "o": ["₹25 crore", "₹50 crore", "₹10 crore", "₹5 crore"], "a": 2, "e": "Banks with assets of ₹1,00,000 crore up to ₹10,00,000 crore have a ceiling of ₹10 crore. (CRM Directions, para 42I)"}, {"t": "Credit Risk Management", "q": "A bank with total assets of ₹11,50,000 crore sets its related-party materiality threshold. The regulatory ceiling is:", "o": ["₹25 crore", "₹15 crore", "₹10 crore", "₹100 crore"], "a": 0, "e": "Banks with assets above ₹10,00,000 crore have a ceiling of ₹25 crore. (CRM Directions, para 42I)"}, {"t": "Credit Risk Management", "q": "For a small bank with total assets below ₹1,00,000 crore, the related-party loan materiality threshold cannot exceed:", "o": ["₹10 crore", "₹2 crore", "₹1 crore", "₹5 crore"], "a": 3, "e": "Banks with assets below ₹1,00,000 crore have a ceiling of ₹5 crore. (CRM Directions, para 42I)"}, {"t": "Credit Risk Management", "q": "Which of these is kept outside the related-party materiality threshold?", "o": ["A term loan to a director's firm", "A housing loan to a specified employee above staff-scheme limits", "A facility fully secured by cash or liquid collateral", "A cash credit limit to a relative of a KMP"], "a": 2, "e": "Facilities fully secured by cash or liquid collateral, and interbank loans, are excluded. (CRM Directions, para 42I)"}, {"t": "Credit Risk Management", "q": "A related-party loan above the materiality threshold must be sanctioned by:", "o": ["The Board or its Committee on Lending to Related Parties", "The branch head with controlling-office concurrence", "The Chief Risk Officer alone", "The statutory auditor"], "a": 0, "e": "Above the threshold, sanction lies with the Board or the Committee on Lending to Related Parties. (CRM Directions, para 42K)"}, {"t": "Credit Risk Management", "q": "When a related-party proposal is discussed, an interested director, KMP or specified employee must:", "o": ["Seek RBI permission", "Recuse from the decision", "Vote last", "Give a written dissent"], "a": 1, "e": "Interested directors, KMP and specified employees must recuse themselves. (CRM Directions, para 42L)"}, {"t": "Credit Risk Management", "q": "A director's spouse has her own independent income. Can the bank lend to her?", "o": ["Only with prior RBI approval", "No, Section 20 bars all loans to a director's family", "Yes, on normal creditworthiness norms and at arm's length", "Yes, but only against gold"], "a": 2, "e": "A spouse with independent income may get credit on standard creditworthiness norms and arm's-length terms. (CRM Directions, para 42G)"}, {"t": "Credit Risk Management", "q": "A bank may issue a guarantee on behalf of a director only if:", "o": ["Two independent directors approve it", "It is fully secured by cash collateral of equal or higher value", "The director gives a personal undertaking", "The guarantee is below ₹25 lakh"], "a": 1, "e": "Guarantees on behalf of a director or related party need full cash collateral of equal or higher value. (CRM Directions, para 15A(2)(v))"}, {"t": "Credit Risk Management", "q": "A bank waives part of a loan due from a company in which its director is a partner, without RBI's prior approval. The waiver is:", "o": ["Valid if the Board approved it", "Valid but must be disclosed", "Valid up to ₹25 lakh", "Void under Section 20A(2)"], "a": 3, "e": "Section 20A bars remission of such debts without RBI approval, and any remission made in breach is void. (CRM Directions, paras 20–21)"}, {"t": "Credit Risk Management", "q": "Under Section 20(1)(a) of the BR Act, a bank cannot grant a loan:", "o": ["To a partnership firm", "Against fixed deposits of other banks", "On the security of its own shares", "Against gold ornaments"], "a": 2, "e": "No loans or advances on the security of the bank's own shares. (CRM Directions, para 13)"}, {"t": "Credit Risk Management", "q": "A listed company asks its bank for a loan to fund a buy-back of its own shares. The bank should:", "o": ["Refer it to SEBI", "Sanction it only up to 25% of the buy-back", "Decline, since such loans are not permitted", "Sanction it against the shares bought back"], "a": 2, "e": "Banks shall not lend to companies for buy-back of their own shares. (CRM Directions, para 23)"}, {"t": "Credit Risk Management", "q": "A bank must frame a country risk management policy for a country once its net funded exposure to that country reaches:", "o": ["0.5% of total assets", "1% of total assets", "2% of total assets", "5% of Tier 1 capital"], "a": 1, "e": "The policy trigger is net funded exposure of 1% or more of total assets. (CRM Directions, para 45)"}, {"t": "Credit Risk Management", "q": "A bank's internal rating of a country can be:", "o": ["Better than the international agency rating if justified", "No better than the international agency rating", "Ignored if ECGC has rated the country", "Set freely by the Board"], "a": 1, "e": "A bank's internal country rating cannot be better than the international agency rating. (CRM Directions, para 49)"}, {"t": "Credit Risk Management", "q": "For Unhedged Foreign Currency Exposure (UFCE), a 'smaller entity' is one whose total exposure from the banking system is:", "o": ["₹50 crore or less", "₹150 crore or less", "₹100 crore or less", "₹25 crore or less"], "a": 0, "e": "Smaller entities are those with banking-system exposure of ₹50 crore or less. (CRM Directions, para 4(1)(xvii))"}, {"t": "Credit Risk Management", "q": "When working out an entity's UFCE, which hedges may the bank recognise?", "o": ["Only options booked with the lending bank", "Any hedge the entity reports", "Only forward contracts", "Financial hedges and natural hedges only"], "a": 3, "e": "Only two kinds count: financial hedges and natural hedges. (CRM Directions, para 4(1)(xx))"}, {"t": "Credit Risk Management", "q": "An exporter's dollar receivable will offset its dollar loan repayment. To count as a natural hedge, both cash flows must fall within:", "o": ["Three years of each other", "The same quarter", "The same accounting year", "The tenor of the loan"], "a": 2, "e": "A natural hedge needs the offsetting cash flows or maturities in the same accounting year. (CRM Directions, para 4(1)(xii))"}, {"t": "Credit Risk Management", "q": "UFCE is measured over foreign currency items maturing or having cash flows over the next:", "o": ["Three years", "Five years", "One year", "Ten years"], "a": 1, "e": "The horizon is items maturing or with cash flows over the next five years. (CRM Directions, para 57(1))"}, {"t": "Credit Risk Management", "q": "To find the potential loss on UFCE, the bank multiplies the UFCE by:", "o": ["The current USD-INR spot rate", "The largest annual USD-INR volatility seen in the last 10 years", "The average volatility of the last 3 years", "A flat 10% shock"], "a": 1, "e": "Potential loss = UFCE × largest annual USD-INR volatility over the last 10 years, as published by FEDAI. (CRM Directions, para 58(1))"}, {"t": "Credit Risk Management", "q": "The UFCE susceptibility ratio compares potential loss with:", "o": ["Net worth", "EBID of the last four quarters", "Sanctioned limit", "Total sales"], "a": 1, "e": "Ratio = potential loss ÷ EBID over the last four quarters. (CRM Directions, para 58(2))"}, {"t": "Credit Risk Management", "q": "An entity's potential FX loss works out to 42% of its EBID. What incremental provision applies?", "o": ["Nil", "20 bps", "60 bps", "40 bps"], "a": 3, "e": "Above 30% up to 50% attracts 40 bps. (CRM Directions, para 58(3), Table 1)"}, {"t": "Credit Risk Management", "q": "An entity's potential FX loss is 80% of EBID. What does the bank add?", "o": ["100 bps provision only", "60 bps provision only", "80 bps provision and 25 percentage points extra risk weight", "Nothing, if the entity is rated AAA"], "a": 2, "e": "Above 75% attracts 80 bps provision plus a 25 percentage point increase in risk weight. (CRM Directions, para 58(3))"}, {"t": "Credit Risk Management", "q": "Instead of the full UFCE table, a bank may apply a flat incremental provision to smaller entities of:", "o": ["40 bps", "5 bps", "10 bps", "20 bps"], "a": 2, "e": "Smaller entities may get a flat 10 bps provision. (CRM Directions, para 58(7))"}, {"t": "Credit Risk Management", "q": "UFCE of borrowers must be computed at least:", "o": ["Half-yearly", "Quarterly", "Annually", "Monthly"], "a": 1, "e": "The computation is done at least quarterly. (CRM Directions, para 58(4))"}, {"t": "Credit Risk Management", "q": "Which exposure is exempt from the UFCE framework?", "o": ["Exposure to a listed importer", "Exposure to an export-oriented company", "Exposure to an individual", "Exposure to an SME with ECBs"], "a": 2, "e": "Exempt: sovereigns, banks, individuals, NPAs and certain intra-group exposures of foreign MNCs. (CRM Directions, para 61)"}, {"t": "Credit Risk Management", "q": "A partnership firm has aggregate exposure of ₹6 crore from banks and has no Legal Entity Identifier. What follows?", "o": ["Nothing, since LEI applies only to companies", "No renewal or enhancement of its facilities until it obtains an LEI", "The account is classified as NPA", "A penal rate of 2% is charged"], "a": 1, "e": "Non-individual borrowers with ₹5 crore or more must have an LEI; without one there is no new exposure, renewal or enhancement. (CRM Directions, paras 64–65)"}, {"t": "Credit Risk Management", "q": "Which borrower is exempt from the LEI requirement?", "o": ["A State PSU", "A Central Government department", "A listed NBFC", "A trust running a hospital"], "a": 1, "e": "Central and State Government departments are exempt; PSUs are not. (CRM Directions, para 65)"}, {"t": "Credit Risk Management", "q": "A borrower's total exposure from the banking system is ₹8 crore. Which banks may open a current account for it?", "o": ["Any bank, without restriction", "Only the bank with the largest share", "Only the consortium leader", "No bank, only a collection account"], "a": 0, "e": "Where banking-system exposure is below ₹10 crore, current/OD accounts can be maintained without restriction. (CRM Directions, para 91C)"}, {"t": "Credit Risk Management", "q": "A company has ₹80 crore exposure from the banking system. Bank P holds 12%, Bank Q 9%, Bank R 6% (of both total and fund-based exposure). Which bank may maintain its current account?", "o": ["All three banks", "None of them", "Only Bank P", "Banks P and Q"], "a": 2, "e": "At ₹10 crore or more, only a bank with at least 10% of total or fund-based exposure qualifies. (CRM Directions, para 91D(1))"}, {"t": "Credit Risk Management", "q": "For a borrower with ₹10 crore or more exposure, if no bank (or only one bank) meets the 10% test:", "o": ["Only the lead bank qualifies", "All lenders may open accounts", "The two banks with the largest exposures qualify", "RBI nominates a bank"], "a": 2, "e": "If no bank or only one bank qualifies, the two largest lenders can maintain the accounts. (CRM Directions, para 91D(1))"}, {"t": "Credit Risk Management", "q": "A bank not eligible to maintain a borrower's current account may still keep a collection account. Funds in it must be remitted to the designated account within:", "o": ["Seven days", "Two working days", "The same day", "One month"], "a": 1, "e": "Collection accounts must remit funds within two working days. (CRM Directions, para 91F)"}, {"t": "Credit Risk Management", "q": "Under the loan system for delivery of bank credit, what is the minimum loan component for a borrower with ₹200 crore fund-based working capital limits?", "o": ["60%", "40%", "20%", "80%"], "a": 0, "e": "For aggregate fund-based working capital limits of ₹150 crore and above, the loan component is at least 60%. (CRM Directions, para 92(1))"}, {"t": "Credit Risk Management", "q": "Under the loan system, the minimum tenor of the working capital loan component is:", "o": ["30 days", "One day", "Seven days", "90 days"], "a": 2, "e": "The loan component must have a tenor of not less than seven days. (CRM Directions, para 92(3))"}, {"t": "Credit Risk Management", "q": "A borrower submits a detailed appraisal note from its in-house consultant. The bank should:", "o": ["Adopt it to save time", "Accept it for loans below ₹50 crore", "Accept it if the consultant is a CA", "Carry out its own independent and objective appraisal"], "a": 3, "e": "Banks must do their own independent appraisal and not depend on outside consultants' reports. (CRM Directions, para 7)"}, {"t": "Concentration Risk Management", "q": "Under the Large Exposures Framework, an exposure counts as a 'large exposure' when it is at least:", "o": ["15% of eligible capital base", "5% of eligible capital base", "20% of total capital funds", "10% of eligible capital base"], "a": 3, "e": "A large exposure is one at or above 10% of the eligible capital base. (Concentration Directions, para 4(6))"}, {"t": "Concentration Risk Management", "q": "The 'eligible capital base' for large exposure limits is:", "o": ["Net owned funds", "Tier 1 capital as per the last audited balance sheet", "Paid-up capital and reserves only", "Tier 1 + Tier 2 capital"], "a": 1, "e": "Eligible capital base is the effective Tier 1 capital per the last audited balance sheet. (Concentration Directions, para 4(3))"}, {"t": "Concentration Risk Management", "q": "A bank's exposure to a single counterparty may normally go up to:", "o": ["20% of eligible capital base", "40% of eligible capital base", "25% of eligible capital base", "15% of eligible capital base"], "a": 0, "e": "The single counterparty limit is 20%. (Concentration Directions, para 15)"}, {"t": "Concentration Risk Management", "q": "In exceptional cases, a Board-approved policy can let the single counterparty limit go up by a further:", "o": ["15%", "10%", "2%", "5%"], "a": 3, "e": "The Board may allow an additional 5% in exceptional cases. (Concentration Directions, paras 6(1)(i), 15)"}, {"t": "Concentration Risk Management", "q": "The exposure limit for a group of connected counterparties is:", "o": ["20% of eligible capital base", "25% of eligible capital base", "50% of eligible capital base", "40% of eligible capital base"], "a": 1, "e": "The group limit is 25% of eligible capital base. (Concentration Directions, para 16)"}, {"t": "Concentration Risk Management", "q": "A bank's interbank exposure to another bank (excluding intra-day) is capped at:", "o": ["25% of Tier 1 capital", "No limit", "10% of Tier 1 capital", "20% of Tier 1 capital"], "a": 0, "e": "Interbank exposures are capped at 25% of Tier 1 capital, excluding intra-day. (Concentration Directions, para 62)"}, {"t": "Concentration Risk Management", "q": "Company A owns 55% of the voting rights in Company B. For grouping under the LE Framework:", "o": ["Control is automatically established, so they are connected", "They are connected only if they share directors", "They are connected only if B is unlisted", "A separate economic test is needed"], "a": 0, "e": "Control is automatically met when one entity owns more than 50% of another's voting rights. (Concentration Directions, para 20(1))"}, {"t": "Concentration Risk Management", "q": "A supplier earns 60% of its annual gross receipts from one buyer. Under the LE Framework this signals:", "o": ["Nothing, since there is no shareholding", "Control", "A related party", "Economic interdependence"], "a": 3, "e": "50% or more of gross receipts or expenditure from the other party indicates economic interdependence. (Concentration Directions, para 25(1))"}, {"t": "Concentration Risk Management", "q": "A bank must check a counterparty for economic interdependence with others once its exposure to that counterparty exceeds:", "o": ["20% of eligible capital base", "5% of eligible capital base", "2% of eligible capital base", "10% of eligible capital base"], "a": 1, "e": "The assessment is required where exposure to a counterparty exceeds 5% of eligible capital base. (Concentration Directions, para 28)"}, {"t": "Concentration Risk Management", "q": "Which exposure is exempt from the large exposure limits?", "o": ["Exposure to a listed NBFC", "Exposure to a foreign bank", "Exposure to a State PSU without guarantee", "Exposure to food credit borrowers"], "a": 3, "e": "Exempt exposures include RBI, zero-risk-weight governments, fully government-guaranteed exposures and food credit. (Concentration Directions, para 8)"}, {"t": "Concentration Risk Management", "q": "If a bank breaches a large exposure limit for reasons beyond its control, it must:", "o": ["Make a 100% provision", "Wait for the next audit", "Report to RBI immediately and rectify rapidly", "Ignore it if under 30 days"], "a": 2, "e": "Breaches must be reported to RBI (DoS, CO) immediately and rectified rapidly. (Concentration Directions, para 18)"}, {"t": "Concentration Risk Management", "q": "A bank's exposure to a single NBFC is capped at:", "o": ["20% of eligible capital base", "10% of eligible capital base", "25% of eligible capital base", "15% of eligible capital base"], "a": 0, "e": "Exposure to a single NBFC is capped at 20%. (Concentration Directions, para 79)"}, {"t": "Concentration Risk Management", "q": "For an NBFC that mainly lends against gold, the bank's exposure limit is:", "o": ["15% of capital funds", "20% of eligible capital base", "10% of Tier 1 capital", "7.5% of capital funds, up to 12.5% if on-lent to infrastructure"], "a": 3, "e": "Gold-loan NBFC exposure: 7.5% of capital funds, up to 12.5% for funds on-lent to infrastructure. (Concentration Directions, para 80)"}, {"t": "Concentration Risk Management", "q": "The exposure limit of one G-SIB to another G-SIB is:", "o": ["25% of eligible capital base", "20% of eligible capital base", "15% of eligible capital base", "10% of eligible capital base"], "a": 2, "e": "G-SIB to G-SIB exposure is limited to 15%. (Concentration Directions, para 82)"}, {"t": "Concentration Risk Management", "q": "A bank's aggregate capital market exposure, solo and consolidated, is capped at:", "o": ["40% of eligible capital base", "25% of eligible capital base", "50% of eligible capital base", "20% of eligible capital base"], "a": 0, "e": "Aggregate CME is capped at 40% of eligible capital base. (Concentration Directions, para 98A(1))"}, {"t": "Concentration Risk Management", "q": "Within the overall CME ceiling, a bank's direct capital market exposure cannot exceed:", "o": ["10%", "20%", "30%", "25%"], "a": 1, "e": "Direct CME is capped at 20% of eligible capital base. (Concentration Directions, para 98A(2))"}, {"t": "Concentration Risk Management", "q": "A bank's total acquisition finance exposure must stay within:", "o": ["25% of Tier 1 capital", "10% of eligible capital base, outside CME", "20% of eligible capital base, within the 40% CME ceiling", "No regulatory limit"], "a": 2, "e": "Acquisition finance is capped at 20% of eligible capital base, inside the 40% aggregate CME ceiling. (Concentration Directions, para 98A(3))"}, {"t": "Concentration Risk Management", "q": "Under Section 19(2), a bank's shareholding in a company cannot exceed:", "o": ["51% of the company's paid-up capital", "30% of the company's paid-up capital or 30% of the bank's own paid-up capital and reserves, whichever is less", "26% of the company's paid-up capital", "10% of the bank's net worth"], "a": 1, "e": "Statutory cap: 30% of the company's paid-up capital or 30% of the bank's paid-up capital and reserves, whichever is less. (Concentration Directions, para 96)"}, {"t": "Concentration Risk Management", "q": "A bank's subsidiary offers buy-back arrangements to small investors in a public issue. Its total commitments cannot exceed:", "o": ["50% of owned funds", "10% of owned funds", "25% of owned funds", "15% of owned funds"], "a": 2, "e": "Buy-back commitments must not exceed 25% of the bank's or subsidiary's owned funds. (Concentration Directions, para 113)"}, {"t": "Concentration Risk Management", "q": "A 'safety net' scheme promising to buy back shares from investors at a fixed price is:", "o": ["Allowed up to 10% of the issue", "Prohibited", "Allowed with SEBI approval", "Allowed for PSU issues only"], "a": 1, "e": "Safety-net schemes with fixed-price buy-back commitments are prohibited. (Concentration Directions, para 112)"}, {"t": "Concentration Risk Management", "q": "A bank's exposure to a single non-financial company in its own group is capped at:", "o": ["10% of eligible capital base", "5% of eligible capital base", "15% of eligible capital base", "20% of eligible capital base"], "a": 1, "e": "Single non-financial or unregulated financial group entity: 5%. (Concentration Directions, para 116(1)(i))"}, {"t": "Concentration Risk Management", "q": "A bank's exposure to its group insurance company (a regulated financial entity) is capped at:", "o": ["25% of eligible capital base", "10% of eligible capital base", "20% of eligible capital base", "5% of eligible capital base"], "a": 1, "e": "Single regulated financial group entity: 10%. (Concentration Directions, para 116(1)(ii))"}, {"t": "Concentration Risk Management", "q": "Aggregate exposure to all non-financial and unregulated financial group entities together cannot exceed:", "o": ["10% of eligible capital base", "15% of eligible capital base", "20% of eligible capital base", "5% of eligible capital base"], "a": 0, "e": "The combined limit for these entities is 10%. (Concentration Directions, para 116(2)(i))"}, {"t": "Concentration Risk Management", "q": "A bank's aggregate exposure to all entities in its group (financial and non-financial) is capped at:", "o": ["15% of eligible capital base", "25% of eligible capital base", "20% of eligible capital base", "10% of eligible capital base"], "a": 2, "e": "Entire group, all entities combined: 20%. (Concentration Directions, para 116(2)(ii))"}, {"t": "Concentration Risk Management", "q": "Within its real estate limits, a bank's exposure to REITs is capped at:", "o": ["10% of eligible capital base", "5% of eligible capital base", "15% of eligible capital base", "20% of eligible capital base"], "a": 0, "e": "REIT exposure is capped at 10% of eligible capital base. (Concentration Directions, para 94A)"}, {"t": "Concentration Risk Management", "q": "If a bank sets an aggregate limit for NBFC exposure, it must also set a sub-limit for NBFCs whose gold loans make up at least:", "o": ["40% of financial assets", "25% of financial assets", "50% of financial assets", "75% of financial assets"], "a": 2, "e": "A sub-limit is required for NBFCs with 50% or more of financial assets in gold loans. (Concentration Directions, paras 92–93)"}, {"t": "Concentration Risk Management", "q": "For consumer credit limits, a top-up loan against a car already financed is treated as:", "o": ["Capital market exposure", "Secured, since the car is hypothecated", "Priority sector", "Unsecured"], "a": 3, "e": "Top-up loans against depreciating movable assets such as vehicles count as unsecured. (Concentration Directions, paras 90–91)"}, {"t": "Concentration Risk Management", "q": "Except for the insignificant-risk category, a bank's exposure limit for any one country shall not exceed:", "o": ["1% of total assets", "Its regulatory capital", "25% of Tier 1 capital", "50% of regulatory capital"], "a": 1, "e": "A country exposure limit shall not exceed the bank's regulatory capital (Tier I + Tier II). (Concentration Directions, para 131)"}, {"t": "Credit Facilities", "q": "A farmer pledges gold jewellery for a ₹2 lakh consumption loan. The maximum LTV is:", "o": ["75%", "85%", "80%", "90%"], "a": 1, "e": "LTV is 85% for loans up to ₹2.5 lakh. (Credit Facilities Directions, para 44)"}, {"t": "Credit Facilities", "q": "For a gold-backed consumption loan of ₹4 lakh, the maximum LTV is:", "o": ["85%", "80%", "75%", "90%"], "a": 1, "e": "LTV is 80% above ₹2.5 lakh up to ₹5 lakh. (Credit Facilities Directions, para 44)"}, {"t": "Credit Facilities", "q": "For a gold-backed consumption loan of ₹7 lakh, the maximum LTV is:", "o": ["85%", "75%", "70%", "80%"], "a": 1, "e": "LTV is 75% for loans above ₹5 lakh. (Credit Facilities Directions, para 44)"}, {"t": "Credit Facilities", "q": "Across all her loans, a borrower can pledge silver ornaments weighing at most:", "o": ["1 kg", "5 kg", "10 kg", "2 kg"], "a": 2, "e": "Silver ornaments are capped at 10 kg per borrower. (Credit Facilities Directions, para 40)"}, {"t": "Credit Facilities", "q": "The total weight of gold coins a borrower may pledge across all loans is:", "o": ["20 grams", "100 grams", "50 grams", "250 grams"], "a": 2, "e": "Gold coins are capped at 50 grams per borrower. (Credit Facilities Directions, para 40)"}, {"t": "Credit Facilities", "q": "A customer brings 1.2 kg of gold ornaments for pledge. The bank can accept at most:", "o": ["1.2 kg", "1 kg", "500 grams", "2 kg"], "a": 1, "e": "Gold ornaments are capped at 1 kg per borrower in aggregate. (Credit Facilities Directions, para 40)"}, {"t": "Credit Facilities", "q": "A consumption loan against gold with bullet repayment can have a tenor of at most:", "o": ["12 months", "6 months", "9 months", "24 months"], "a": 0, "e": "Bullet consumption loans are capped at 12 months. (Credit Facilities Directions, para 39)"}, {"t": "Credit Facilities", "q": "A detailed credit assessment becomes mandatory when a borrower's total loans against gold or silver exceed:", "o": ["₹2.5 lakh", "₹10 lakh", "₹1 lakh", "₹5 lakh"], "a": 0, "e": "Detailed assessment is required above ₹2.5 lakh. (Credit Facilities Directions, para 34)"}, {"t": "Credit Facilities", "q": "Pledged gold is valued at:", "o": ["The jeweller's buy-back price", "The higher of the two prices", "The previous day's closing price only", "The lower of the 30-day average closing price and the previous day's closing price"], "a": 3, "e": "The lower of the 30-day average and previous day's closing price (IBJA or a SEBI-regulated exchange). (Credit Facilities Directions, paras 41–43)"}, {"t": "Credit Facilities", "q": "A Gold Metal Loan not linked to exports is repayable within at most:", "o": ["90 days", "180 days", "270 days", "360 days"], "a": 2, "e": "Non-export GML tenor follows bank policy, capped at 270 days. (Credit Facilities Directions, paras 60J–60K)"}, {"t": "Credit Facilities", "q": "Import-linked Gold Metal Loans to jewellers can be given by:", "o": ["Nominated banks that import gold", "Any scheduled commercial bank", "Only public sector banks", "Only banks with an IFSC banking unit"], "a": 0, "e": "Import-linked GML is for nominated gold-importing banks. (Credit Facilities Directions, paras 60B–60C)"}, {"t": "Credit Facilities", "q": "A microfinance loan is a collateral-free loan to a household whose annual income is up to:", "o": ["₹3 lakh", "₹5 lakh", "₹2 lakh", "₹1.5 lakh"], "a": 0, "e": "Household annual income up to ₹3,00,000. (Credit Facilities Directions, para 61)"}, {"t": "Credit Facilities", "q": "A household earns ₹20,000 a month. Its total monthly loan repayments (all loans) under microfinance rules cannot exceed:", "o": ["₹8,000", "₹6,000", "₹12,000", "₹10,000"], "a": 3, "e": "Repayments are capped at 50% of monthly household income. (Credit Facilities Directions, paras 66–67)"}, {"t": "Credit Facilities", "q": "In digital lending, the Default Loss Guarantee (DLG) cover on a loan portfolio cannot exceed:", "o": ["10% of the amount disbursed", "5% of the amount disbursed", "8% of the amount disbursed", "2% of the amount disbursed"], "a": 1, "e": "Total DLG cover is capped at 5% of the amount disbursed. (Credit Facilities Directions, para 24(1))"}, {"t": "Credit Facilities", "q": "A bank must invoke a DLG within a maximum overdue period of:", "o": ["60 days", "180 days", "120 days", "90 days"], "a": 2, "e": "DLG must be invoked within 120 days overdue. (Credit Facilities Directions, para 27(1))"}, {"t": "Credit Facilities", "q": "The cooling-off period for a digital loan, in which the borrower can exit without penalty, must be at least:", "o": ["Three days", "One day", "15 days", "Seven days"], "a": 1, "e": "The cooling-off period is set by bank policy but cannot be less than one day. (Credit Facilities Directions, para 11(1))"}, {"t": "Credit Facilities", "q": "A project has an economic life of 20 years. Its repayment tenor, including moratorium, can be at most:", "o": ["17 years", "18 years", "16 years", "15 years"], "a": 0, "e": "Tenor cannot exceed 85% of economic life: 85% of 20 = 17 years. (Credit Facilities Directions, para 75)"}, {"t": "Credit Facilities", "q": "In an under-construction project with aggregate lender exposure of ₹1,200 crore, each lender must hold at least:", "o": ["10%", "15%", "5%", "20%"], "a": 0, "e": "Up to ₹1,500 crore, no lender may hold less than 10%. (Credit Facilities Directions, para 77)"}, {"t": "Credit Facilities", "q": "For an under-construction project with aggregate exposure of ₹4,000 crore, each lender's minimum share is:", "o": ["₹100 crore", "3% or ₹100 crore, whichever is lower", "10%", "5% or ₹150 crore, whichever is higher"], "a": 3, "e": "Above ₹1,500 crore: 5% or ₹150 crore, whichever is higher. (Credit Facilities Directions, para 77)"}, {"t": "Credit Facilities", "q": "Before disbursement for a PPP infrastructure project, how much land or right of way must be available?", "o": ["100%", "50%", "75%", "25%"], "a": 1, "e": "PPP infrastructure: 50%; other projects: 75%. (Credit Facilities Directions, para 80)"}, {"t": "Credit Facilities", "q": "Before disbursement for a non-PPP infrastructure project, the land availability requirement is:", "o": ["60%", "50%", "90%", "75%"], "a": 3, "e": "Non-PPP infrastructure and other projects need 75%. (Credit Facilities Directions, para 80)"}, {"t": "Credit Facilities", "q": "A Techno-Economic Viability study is required for a change in DCCO when aggregate lender exposure is:", "o": ["₹500 crore or more", "₹50 crore or more", "₹100 crore or more", "₹250 crore or more"], "a": 2, "e": "TEV is required where aggregate exposure is ₹100 crore or more. (Credit Facilities Directions, para 82)"}, {"t": "Credit Facilities", "q": "For 'project finance', at least what share of repayment must come from the project's own cash flows?", "o": ["75%", "25%", "33%", "51%"], "a": 3, "e": "At least 51% of repayment must come from project cash flows. (Credit Facilities Directions, para 4(1)(xxxii))"}, {"t": "Credit Facilities", "q": "An individual has housing loans on five flats, all rented out. How is the exposure on the third flat onward treated?", "o": ["Unsecured loan", "Priority sector", "Commercial Real Estate exposure", "Retail housing loan"], "a": 2, "e": "Beyond two rented units, exposure from the third unit onward may be treated as CRE. (Credit Facilities Directions, paras 130(1)(ii), 133)"}, {"t": "Credit Facilities", "q": "To stay classified as CRE-Residential Housing, a project's commercial area cannot exceed:", "o": ["10% of total FSI", "15% of total FSI", "5% of total FSI", "25% of total FSI"], "a": 0, "e": "Commercial area in a CRE-RH project must not exceed 10% of total FSI. (Credit Facilities Directions, para 131)"}, {"t": "Credit Facilities", "q": "Total bank lending to a REIT (with its SPVs) cannot exceed what share of the REIT's asset value?", "o": ["33%", "49%", "60%", "25%"], "a": 1, "e": "Aggregate bank exposure to a REIT must not exceed 49% of its asset value. (Credit Facilities Directions, para 133M)"}, {"t": "Credit Facilities", "q": "A listed company wants acquisition finance. Its minimum net worth must be:", "o": ["₹250 crore", "₹1,000 crore", "₹100 crore", "₹500 crore"], "a": 3, "e": "Acquirer needs net worth of at least ₹500 crore and three years of positive PAT. (Credit Facilities Directions, para 170G)"}, {"t": "Credit Facilities", "q": "The acquisition value of a target is independently assessed at ₹1,000 crore. The bank can finance at most:", "o": ["₹500 crore", "₹900 crore", "₹600 crore", "₹750 crore"], "a": 3, "e": "Bank finance is capped at 75% of the acquisition value. (Credit Facilities Directions, para 170I)"}, {"t": "Credit Facilities", "q": "After an acquisition, the acquirer's consolidated debt-equity ratio must not exceed:", "o": ["4:1", "3:1", "2:1", "1:1"], "a": 1, "e": "Post-acquisition consolidated D/E cannot exceed 3:1. (Credit Facilities Directions, para 170L)"}, {"t": "Credit Facilities", "q": "'Bridge finance' means interim financing for a period not exceeding:", "o": ["90 days", "Three years", "One year", "180 days"], "a": 2, "e": "Bridge finance is for a period not exceeding one year. (Credit Facilities Directions, para 4(1)(iva))"}, {"t": "Credit Facilities", "q": "Fund-based facilities to an overseas JV of an Indian company are allowed only when the Indian holding is:", "o": ["More than 51%", "More than 26%", "At least 75%", "100%"], "a": 0, "e": "The Indian holding must exceed 51%. (Credit Facilities Directions, para 171(1))"}, {"t": "Credit Facilities", "q": "Exposure to step-down overseas subsidiaries of Indian companies attracts an additional standard asset provision of:", "o": ["0.4%", "1%", "5%", "2%"], "a": 3, "e": "An extra 2% provision applies. (Credit Facilities Directions, para 172(3)(ii))"}, {"t": "Credit Facilities", "q": "The maximum loan a bank can give one individual against eligible securities is:", "o": ["₹20 lakh", "₹1 crore", "₹50 lakh", "No ceiling"], "a": 1, "e": "Loans against securities to an individual are capped at ₹1 crore. (Credit Facilities Directions, para 219K)"}, {"t": "Credit Facilities", "q": "Within that ceiling, a loan to buy securities in the secondary market is limited to:", "o": ["Not permitted", "₹20 lakh", "₹25 lakh", "₹10 lakh"], "a": 2, "e": "Loans for secondary-market purchases are capped at ₹25 lakh. (Credit Facilities Directions, para 219L)"}, {"t": "Credit Facilities", "q": "Finance to an individual for IPO subscription is limited to ₹25 lakh with a minimum cash margin of:", "o": ["50%", "40%", "25%", "10%"], "a": 2, "e": "IPO/FPO/ESOP finance: up to ₹25 lakh with at least 25% cash margin. (Credit Facilities Directions, para 219M)"}, {"t": "Credit Facilities", "q": "The LTV for a loan to an individual against listed shares is:", "o": ["60%", "50%", "85%", "75%"], "a": 0, "e": "Listed shares and listed convertible debt: 60%. (Credit Facilities Directions, para 219G)"}, {"t": "Credit Facilities", "q": "The LTV against units of equity mutual funds or ETFs is:", "o": ["60%", "85%", "70%", "75%"], "a": 3, "e": "Non-debt MFs, ETFs, REIT/InvIT units: 75%. (Credit Facilities Directions, para 219G)"}, {"t": "Credit Facilities", "q": "The LTV against units of debt mutual funds is:", "o": ["85%", "75%", "80%", "60%"], "a": 0, "e": "Debt mutual funds: 85%. (Credit Facilities Directions, para 219G)"}, {"t": "Credit Facilities", "q": "The LTV against listed debt securities rated AA is:", "o": ["As per Board policy", "60%", "85%", "75%"], "a": 3, "e": "Listed debt rated AA to BBB: 75%; AAA: 85%. (Credit Facilities Directions, para 219G)"}, {"t": "Credit Facilities", "q": "Which of these can a bank NOT accept as security for a loan?", "o": ["Partly paid shares", "Units of a debt mutual fund", "Government securities", "Fully paid listed shares"], "a": 0, "e": "Prohibited collateral includes partly paid shares, locked-in securities and the bank's own securities. (Credit Facilities Directions, para 219B)"}, {"t": "Credit Facilities", "q": "A bank may finance a Capital Market Intermediary for warehousing debt securities for up to:", "o": ["45 days", "60 days", "90 days", "30 days"], "a": 0, "e": "Warehousing finance is allowed up to 45 days. (Credit Facilities Directions, para 219Z(2))"}, {"t": "Credit Facilities", "q": "The minimum haircut on equity shares taken as collateral by a bank is:", "o": ["25%", "30%", "50%", "40%"], "a": 3, "e": "The minimum haircut for equity shares is 40%. (Credit Facilities Directions, para 219ZB(3))"}, {"t": "Credit Facilities", "q": "A customer asks for a loan to invest in Kisan Vikas Patras. The bank should:", "o": ["Lend only to farmers", "Lend with a 25% margin", "Decline, since such loans are not permitted", "Lend up to 75% of the face value"], "a": 2, "e": "Banks must not lend for acquiring or investing in small saving instruments. (Credit Facilities Directions, para 218)"}, {"t": "Credit Facilities", "q": "A packing credit advance is not adjusted by exports even after a long time. It stops qualifying as export credit (from the start) after:", "o": ["180 days", "450 days", "270 days", "360 days"], "a": 3, "e": "Advances not adjusted within 360 days cease to be export credit ab initio. (Credit Facilities Directions, para 235)"}, {"t": "Credit Facilities", "q": "The maximum period for Pre-shipment Credit in Foreign Currency (PCFC) is:", "o": ["360 days", "270 days", "180 days", "365 days"], "a": 0, "e": "PCFC can be given for up to 360 days. (Credit Facilities Directions, para 304)"}, {"t": "Credit Facilities", "q": "For rupee post-shipment advances against usance bills, the maximum period from the date of shipment is:", "o": ["365 days plus NTP", "365 days, including NTP and grace period", "180 days", "270 days"], "a": 1, "e": "Usance bills: up to 365 days from shipment, inclusive of NTP and grace period. (Credit Facilities Directions, para 270)"}, {"t": "Credit Facilities", "q": "For demand bills, the rupee post-shipment advance runs for:", "o": ["Until realisation", "The Normal Transit Period specified by FEDAI", "90 days", "30 days"], "a": 1, "e": "Demand bills: Normal Transit Period as specified by FEDAI. (Credit Facilities Directions, para 269)"}, {"t": "Credit Facilities", "q": "Post-supply rupee credit for 'deemed exports' can run for up to:", "o": ["30 days", "90 days", "15 days", "60 days"], "a": 0, "e": "Up to 30 days or the actual payment date, whichever is earlier. (Credit Facilities Directions, para 290(2))"}, {"t": "Credit Facilities", "q": "Under the Gold Card Scheme, in-principle limits are sanctioned for:", "o": ["Three years, with automatic renewal", "Two years", "Five years", "One year"], "a": 0, "e": "In-principle limits run for three years with automatic renewal. (Credit Facilities Directions, para 373)"}, {"t": "Credit Facilities", "q": "Which exporter is NOT eligible for a Gold Card?", "o": ["An MSME exporter with a good track record", "A first-generation exporter with clean conduct", "An exporter whose overdue bills exceed 10% of last year's turnover", "An exporter of services"], "a": 2, "e": "Exporters on ECGC's Specific Approval List or with overdue bills above 10% of last year's turnover are excluded. (Credit Facilities Directions, para 367)"}, {"t": "Credit Facilities", "q": "Bank guarantees must be:", "o": ["Irrevocable, unconditional and incontrovertible", "Conditional on the beneficiary's audit", "Conditional and revocable", "Revocable on 30 days' notice"], "a": 0, "e": "Guarantees must be irrevocable, unconditional and incontrovertible. (Credit Facilities Directions, para 404)"}, {"t": "Credit Facilities", "q": "A bank may issue a guarantee in favour of another regulated entity to enable it to give fund-based credit to the obligor only for:", "o": ["Loans below ₹10 crore", "Any purpose with Board approval", "Infrastructure loans", "Trade-related transactions"], "a": 3, "e": "Such guarantees are prohibited except for trade-related transactions or with RBI permission. (Credit Facilities Directions, para 414)"}, {"t": "Credit Facilities", "q": "Partial Credit Enhancement (PCE) is provided in the form of:", "o": ["A bank guarantee", "A purchase of the bonds", "An irrevocable, subordinated contingent line of credit", "A standby letter of credit"], "a": 2, "e": "PCE is an irrevocable, subordinated contingent line of credit and cannot be a guarantee. (Credit Facilities Directions, paras 424, 427)"}, {"t": "Credit Facilities", "q": "A bank's aggregate PCE exposure across all bond issues cannot exceed:", "o": ["20% of Tier 1 capital", "50% of Tier 1 capital", "25% of total capital", "10% of Tier 1 capital"], "a": 0, "e": "Aggregate PCE exposure: not above 20% of Tier 1 capital. (Credit Facilities Directions, para 436(2))"}, {"t": "Credit Facilities", "q": "The minimum pre-enhancement rating of a bond for PCE is:", "o": ["BB", "A", "AA-", "BBB-"], "a": 3, "e": "The pre-enhancement rating must not be below BBB-. (Credit Facilities Directions, para 429)"}, {"t": "Credit Facilities", "q": "Guarantees on behalf of stock brokers need minimum collateral of:", "o": ["100% in cash", "40%, with 20% in cash", "60%, with 30% in cash", "50%, with 25% in cash"], "a": 3, "e": "Minimum 50% collateral, of which at least 25% must be cash. (Credit Facilities Directions, para 219Y)"}];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCDE';
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('rbimt:'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('rbimt:'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('rbimt:'+k); }catch(e){} }
+};
+
+/* ---------- test sets ---------- */
+const topicsOf = qs => [...new Set(qs.map(q => q.t))];
+function builtIn(){
+  const byT = t => BANK.filter(q => q.t === t);
+  return [
+    {id:'full', name:'Full mock: all three Directions', qs:BANK, builtin:true},
+    {id:'crm', name:'Credit Risk Management', qs:byT('Credit Risk Management'), builtin:true},
+    {id:'con', name:'Concentration Risk Management', qs:byT('Concentration Risk Management'), builtin:true},
+    {id:'cf', name:'Credit Facilities', qs:byT('Credit Facilities'), builtin:true},
+  ];
+}
+let imported = store.get('imports', []);
+const allSets = () => [...builtIn(), ...imported];
+let selId = store.get('sel', 'full');
+
+function renderTests(){
+  const sets = allSets();
+  if(!sets.some(s => s.id === selId)) selId = 'full';
+  $('tests').innerHTML = sets.map(s => `<div style="position:relative"><button class="ticket" data-id="${esc(s.id)}" aria-pressed="${s.id===selId}">
+    <span class="n">${s.qs.length}</span><span><b>${esc(s.name)}</b><small>${s.builtin ? 'Built-in · ' : 'Imported · '}${s.qs.length} questions · ${topicsOf(s.qs).length} topic${topicsOf(s.qs).length>1?'s':''}</small></span>
+    ${s.builtin ? '' : ''}</button>
+    ${s.builtin ? '' : `<button class="del" data-del="${esc(s.id)}" aria-label="Remove ${esc(s.name)}" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;color:var(--mute);font-size:20px">✕</button>`}</div>`).join('');
+  renderStats();
+  $('resume').disabled = !store.get('run', null);
+}
+$('tests').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if(d){ imported = imported.filter(s => s.id !== d.dataset.del); store.set('imports', imported); renderTests(); return; }
+  const b = e.target.closest('.ticket'); if(!b) return;
+  selId = b.dataset.id; store.set('sel', selId); renderTests();
+});
+function renderStats(){
+  const h = store.get('hist:'+selId, []);
+  $('sA').textContent = h.length;
+  $('sB').textContent = h.length ? Math.max(...h.map(x => x.pct)) + '%' : '–';
+  $('sL').textContent = h.length ? h[h.length-1].pct + '%' : '–';
+}
+
+/* ---------- running a test ---------- */
+let run = null, tick = null;
+function show(id){ ['home','test','result'].forEach(s => $(s).classList.toggle('hide', s !== id)); window.scrollTo(0,0); }
+function startRun(set, qs, title){
+  let order = qs.map((_, i) => i);
+  if($('shuf').checked) order = shuffle(order);
+  run = {setId:set.id, title, qs:order.map(i => qs[i]), ans:{}, mark:{}, seen:{0:1}, cur:0, secs:0};
+  store.set('run', run); openTest();
+}
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function openTest(){
+  show('test'); $('tTitle').textContent = run.title; renderQ();
+  clearInterval(tick); tick = setInterval(() => { run.secs++; $('timer').textContent = fmt(run.secs); if(run.secs % 5 === 0) store.set('run', run); }, 1000);
+  $('timer').textContent = fmt(run.secs);
+}
+const fmt = s => (s>=3600 ? Math.floor(s/3600)+':' : '') + String(Math.floor(s%3600/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+function renderQ(){
+  const q = run.qs[run.cur], n = run.qs.length;
+  $('qNum').textContent = `Question ${run.cur+1} of ${n}`;
+  $('qTopic').textContent = q.t || 'General';
+  $('qText').textContent = q.q;
+  const sel = run.ans[run.cur];
+  $('opts').innerHTML = q.o.map((o, i) => `<button class="opt" role="radio" data-i="${i}" aria-checked="${sel===i}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $('progI').style.width = (Object.keys(run.ans).length / n * 100) + '%';
+  $('prev').disabled = run.cur === 0;
+  $('save').textContent = run.cur === n-1 ? 'Save' : 'Save & Next';
+}
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if(!b) return;
+  run.pending = +b.dataset.i;
+  [...$('opts').children].forEach(x => x.setAttribute('aria-checked', x === b));
+});
+function commit(){ if(run.pending !== undefined){ run.ans[run.cur] = run.pending; delete run.pending; } }
+function go(i){ delete run.pending; run.cur = Math.max(0, Math.min(run.qs.length-1, i)); run.seen[run.cur] = 1; store.set('run', run); renderQ(); window.scrollTo(0,0); }
+$('save').onclick = () => { commit(); delete run.mark[run.cur]; if(run.cur < run.qs.length-1) go(run.cur+1); else { store.set('run', run); renderQ(); openPalette(); } };
+$('mark').onclick = () => { commit(); run.mark[run.cur] = 1; if(run.cur < run.qs.length-1) go(run.cur+1); else { store.set('run', run); openPalette(); } };
+$('clear').onclick = () => { delete run.pending; delete run.ans[run.cur]; store.set('run', run); renderQ(); };
+$('prev').onclick = () => go(run.cur-1);
+$('palBtn').onclick = () => openPalette();
+$('homeBtn').onclick = () => { clearInterval(tick); store.set('run', run); show('home'); renderTests(); };
+$('submit').onclick = () => confirmSubmit();
+
+function status(i){
+  const a = run.ans[i] !== undefined, m = run.mark[i];
+  return a && m ? 'am' : m ? 'mk' : a ? 'an' : run.seen[i] ? 'na' : 'nv';
+}
+function counts(){ const c = {an:0,na:0,nv:0,mk:0,am:0}; run.qs.forEach((_, i) => c[status(i)]++); return c; }
+function openPalette(){
+  const c = counts();
+  layer(`<div class="scrim" data-close><div class="sheet" role="dialog" aria-label="Question palette">
+   <h3>Question palette</h3>
+   <div class="legend">
+    <span><i class="sw pb an" style="height:22px"></i>Answered (${c.an})</span>
+    <span><i class="sw pb na" style="height:22px"></i>Not answered (${c.na})</span>
+    <span><i class="sw pb" style="height:22px"></i>Not visited (${c.nv})</span>
+    <span><i class="sw pb mk" style="height:22px"></i>Marked (${c.mk})</span>
+    <span><i class="sw pb am" style="height:22px"></i>Answered &amp; marked (${c.am})</span>
+   </div>
+   <div class="pal">${run.qs.map((_, i) => `<button class="pb ${status(i)} ${i===run.cur?'cur':''}" data-go="${i}">${i+1}</button>`).join('')}</div>
+   <div class="row" style="margin-top:16px"><button class="btn" data-close>Back to test</button><button class="btn warn" data-submit>Submit test</button></div>
+  </div></div>`);
+}
+function confirmSubmit(){
+  commit(); const c = counts();
+  layer(`<div class="scrim" data-close><div class="dlg" role="dialog" aria-label="Submit test">
+   <h3>Submit the test?</h3>
+   <div class="sumg"><div>Answered <b>${c.an+c.am}</b></div><div>Not answered <b>${c.na}</b></div><div>Marked <b>${c.mk+c.am}</b></div><div>Not visited <b>${c.nv}</b></div></div>
+   <div class="row"><button class="btn" data-close>Back to test</button><button class="btn warn" data-final>Yes, submit</button></div>
+  </div></div>`);
+}
+function layer(html){ $('layer').innerHTML = html; }
+$('layer').addEventListener('click', e => {
+  const t = e.target;
+  if(t.closest('[data-go]')){ layer(''); go(+t.closest('[data-go]').dataset.go); return; }
+  if(t.closest('[data-submit]')){ confirmSubmit(); return; }
+  if(t.closest('[data-final]')){ layer(''); finish(); return; }
+  if(t.matches('[data-close]') || t.closest('button[data-close]')) layer('');
+});
+
+/* ---------- results ---------- */
+let last = null, filt = 'all';
+function finish(){
+  clearInterval(tick);
+  const res = run.qs.map((q, i) => ({q, a:run.ans[i], ok:run.ans[i] === q.a}));
+  const at = res.filter(r => r.a !== undefined).length, c = res.filter(r => r.ok).length, n = res.length;
+  const pct = Math.round(c / n * 100);
+  last = {res, title:run.title, setId:run.setId, secs:run.secs};
+  const h = store.get('hist:'+run.setId, []); h.push({pct, c, n, at:Date.now()}); store.set('hist:'+run.setId, h.slice(-50));
+  store.del('run'); run = null;
+  $('rTitle').textContent = last.title;
+  $('rScore').textContent = c; $('rOf').textContent = `out of ${n} · ${pct}%`;
+  $('rAt').textContent = at; $('rC').textContent = c; $('rW').textContent = at - c;
+  $('rAcc').textContent = at ? Math.round(c/at*100) + '%' : '–';
+  $('rTime').textContent = fmt(last.secs);
+  const txt = `RBI Directions mock test: ${last.title}\nScore ${c}/${n} (${pct}%) · Attempted ${at} · Accuracy ${at?Math.round(c/at*100):0}% · Time ${fmt(last.secs)}`;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  const tp = {}; res.forEach(r => { const t = r.q.t || 'General'; tp[t] = tp[t] || {c:0,n:0}; tp[t].n++; if(r.ok) tp[t].c++; });
+  $('topics').innerHTML = Object.entries(tp).map(([t, v]) => ({t, ...v, p:Math.round(v.c/v.n*100)})).sort((a, b) => a.p - b.p)
+    .map(x => `<div class="topic"><div class="h">${esc(x.t)}<span>${x.c}/${x.n} · ${x.p}%</span></div><div class="meter"><i style="width:${x.p}%;background:${x.p>=70?'var(--ok)':x.p>=40?'#e0a100':'var(--coral)'}"></i></div></div>`).join('');
+  $('retry').disabled = res.every(r => r.ok);
+  filt = 'all'; setFilter(); show('result');
+}
+function setFilter(){
+  [...$('filters').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filt));
+  const rows = last.res.map((r, i) => ({...r, i})).filter(r => filt === 'all' || (filt === 'c' && r.ok) || (filt === 'w' && r.a !== undefined && !r.ok) || (filt === 's' && r.a === undefined));
+  $('review').innerHTML = rows.length ? rows.map(r => {
+    const tag = r.ok ? '<span class="tag c">Correct</span>' : r.a === undefined ? '<span class="tag s">Skipped</span>' : '<span class="tag w">Wrong</span>';
+    return `<div class="rv"><div class="qhead"><span>Q${r.i+1} · ${esc(r.q.t || 'General')}</span>${tag}</div><p class="qtext">${esc(r.q.q)}</p>
+     ${r.q.o.map((o, j) => `<div class="opt ${j===r.q.a?'right':j===r.a?'wrong':''}"><span class="l">${L[j]}</span><span>${esc(o)}</span></div>`).join('')}
+     ${r.q.e ? `<div class="exp">${esc(r.q.e)}</div>` : ''}</div>`;
+  }).join('') : '<p style="color:var(--mute)">Nothing in this list.</p>';
+}
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ filt = b.dataset.f; setFilter(); } });
+$('retry').onclick = () => { const qs = last.res.filter(r => !r.ok).map(r => r.q); startRun({id:last.setId}, qs, 'Retry: ' + last.title.replace(/^Retry: /,'')); };
+$('home2').onclick = () => { show('home'); renderTests(); };
+
+$('start').onclick = () => { const s = allSets().find(x => x.id === selId); if(!s || !s.qs.length) return; startRun(s, s.qs, s.name); };
+$('resume').onclick = () => { run = store.get('run', null); if(run) openTest(); };
+
+/* ---------- Excel import ---------- */
+const HDRS = ['Question','Option A','Option B','Option C','Option D','Option E','Answer','Topic','Explanation'];
+$('copyHdr').onclick = async () => {
+  try{ await navigator.clipboard.writeText(HDRS.join('\t')); note('Headers copied. Paste them into row 1 of a new sheet.'); }
+  catch(e){ note('Copy was blocked. Type these headers in row 1: ' + HDRS.join(', ')); }
+};
+function note(t, err){ const m = $('imsg'); m.textContent = t; m.classList.remove('hide'); m.classList.toggle('err', !!err); }
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  if(typeof XLSX === 'undefined'){ note('The Excel reader did not load. Check your internet connection and try again.', 1); return; }
+  try{
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    let qs = [], skipped = 0;
+    for(const sn of wb.SheetNames){
+      const r = parseSheet(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:'', raw:false}));
+      qs = qs.concat(r.qs); skipped += r.skipped;
+    }
+    if(!qs.length){ note('No questions found. Check that one row has the headers Question, Option A, Option B… and Answer.', 1); return; }
+    const name = f.name.replace(/\.(xlsx|xls|csv)$/i, '').replace(/[_]+/g, ' ').trim() || 'Imported set';
+    const set = {id:'imp' + Date.now(), name, qs};
+    imported.push(set); store.set('imports', imported);
+    selId = set.id; store.set('sel', selId); renderTests();
+    note(`Loaded ${qs.length} questions from “${name}”.` + (skipped ? ` ${skipped} row${skipped>1?'s':''} skipped (no question, fewer than two options, or no valid answer).` : '') + ' It is selected above. Tap Start test.');
+  }catch(err){ note('Could not read that file. Save it as .xlsx or .csv and try again.', 1); }
+});
+function parseSheet(rows){
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  let h = -1;
+  for(let i = 0; i < Math.min(rows.length, 15); i++){
+    const c = rows[i].map(norm);
+    if(c.some(x => x === 'question' || x === 'questions' || x === 'questiontext') && c.some(x => /^(option)?a$/.test(x) || x === 'opta')){ h = i; break; }
+  }
+  if(h < 0) return {qs:[], skipped:0};
+  const H = rows[h].map(norm), find = re => H.findIndex(x => re.test(x));
+  const qi = find(/^(question|questions|questiontext)$/);
+  const oi = [...L].map(l => find(new RegExp('^(option|opt)?' + l.toLowerCase() + '$')));
+  let ai = find(/^(keyanswer|answerkey|correctanswer|correctoption|answer|ans|key|correct)$/);
+  const ti = find(/^(topic|chapter|section|subject|category)$/);
+  const ei = find(/^(explanation|reference|ref|solution|notes?|rationale|answertext)$/);
+  const qs = []; let skipped = 0;
+  for(const r of rows.slice(h + 1)){
+    const q = String(r[qi] ?? '').trim();
+    if(!q){ continue; }
+    const o = [], map = [];
+    oi.forEach((c, k) => { const v = c >= 0 ? String(r[c] ?? '').trim() : ''; if(v){ map[k] = o.length; o.push(v); } });
+    let a = -1; const raw = ai >= 0 ? String(r[ai] ?? '').trim() : '';
+    const m = raw.match(/^\(?([a-eA-E])\)?\.?$/) || raw.match(/^option\s*([a-e])$/i);
+    if(m) a = map[L.indexOf(m[1].toUpperCase())] ?? -1;
+    else if(/^[1-5]$/.test(raw)) a = map[+raw - 1] ?? -1;
+    else if(raw) a = o.findIndex(x => x.toLowerCase() === raw.toLowerCase());
+    if(o.length < 2 || a < 0){ skipped++; continue; }
+    qs.push({t:ti >= 0 ? String(r[ti] ?? '').trim() || 'General' : 'General', q, o, a, e:ei >= 0 ? String(r[ei] ?? '').trim() : ''});
+  }
+  return {qs, skipped};
+}
+
+renderTests();
+}
+</script>
+</body>
+</html>
